@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#12161B" />
+  <meta name="description" content="Diego Fluency Coach — daily speaking practice, streaks, missions and quick logs." />
+  <meta name="apple-mobile-web-app-title" content="Fluency Coach" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <title>Fluency Coach</title>
+  <style>
+    :root {
+      /* Dark Theme (Default) */
+      --bay: #1B2027;
+      --bay-deep: #12161B;
+      --bay-line: #2C333C;
+      --strip: #F1ECDF;
+      --strip-live: #EFDD9A;
+      --strip-dead: #D9D3C6;
+      --ink: #1A1A18;
+      --ink-soft: #5B5A52;
+      --rule: #BFB7A4;
+      --red: #B23A24;
+      --green: #3D6B4C;
+      --accent: #3b82f6;
+      --text-muted: #77828F;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      --bay: #ffffff;
+      --bay-deep: #f8fafc;
+      --bay-line: #e2e8f0;
+      --strip: #ffffff;
+      --strip-live: #fef3c7;
+      --strip-dead: #f1f5f9;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --rule: #cbd5e1;
+      --red: #ef4444;
+      --green: #22c55e;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bay-deep); font-family: var(--sans); color: #C8CFD8; padding: 16px; padding-bottom: 40px; transition: background 0.3s; }
+    [data-theme="light"] body { color: var(--ink); }
+    
+    .container { max-width: 480px; margin: 0 auto; }
+
+    /* Header */
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--bay-line); padding-bottom: 12px; }
+    .logo { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; }
+    .theme-btn { background: transparent; border: 1px solid var(--bay-line); color: var(--text-muted); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    /* Identity & Rules */
+    .identity { background: var(--bay); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; font-size: 14px; font-weight: 500; font-style: italic; line-height: 1.4; box-shadow: var(--shadow); }
+    [data-theme="light"] .identity { background: #eff6ff; color: #1e40af; border-left-color: #3b82f6; }
+    
+    .rule-box { border-left: 3px solid var(--red); padding-left: 12px; margin-bottom: 16px; font-size: 13px; color: var(--text-muted); }
+    
+    /* Stats */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--bay-line); border: 1px solid var(--bay-line); border-radius: var(--radius); overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow); }
+    .stat-cell { background: var(--bay); padding: 12px 8px; text-align: center; }
+    .stat-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+    .stat-val { font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--strip-live); margin-top: 4px; }
+    [data-theme="light"] .stat-val { color: #d97706; }
+    .stat-val small { font-size: 12px; color: var(--text-muted); }
+
+    /* The Mission Strip (Claude's logic) */
+    .strip { background: var(--strip); color: var(--ink); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 20px; border-left: 5px solid var(--red); position: relative; transition: all 0.3s ease; }
+    .strip.live { background: var(--strip-live); }
+    
+    .strip-header { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); }
+    .strip-id { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; }
+    .btn-reroll { background: transparent; border: 1px solid var(--ink-soft); color: var(--ink-soft); font-family: var(--mono); font-size: 9px; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    
+    .field { padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+    .field:last-child { border-bottom: none; }
+    .f-lab { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); }
+    .f-val { font-size: 14px; font-weight: 500; margin-top: 4px; line-height: 1.4; }
+    .f-val.mono { font-family: var(--mono); font-size: 12px; }
+    
+    .note-input { width: 100%; background: transparent; border: none; border-bottom: 1px dashed var(--ink-soft); font-family: var(--sans); font-size: 14px; padding: 4px 0; color: var(--ink); margin-top: 4px; }
+    .note-input:focus { outline: none; border-bottom-style: solid; }
+    .note-input::placeholder { color: #9A9384; font-style: italic; }
+
+    /* Actions */
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); }
+    .btn-action { background: var(--strip); border: none; padding: 14px 10px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background 0.2s; }
+    .strip.live .btn-action { background: var(--strip-live); }
+    .btn-action small { font-size: 9px; color: var(--ink-soft); margin-top: 2px; }
+    .btn-action.active { background: var(--green); color: #fff; }
+    .btn-action.active small { color: #cbd5e1; }
+
+    /* Timer */
+    .timer-box { background: var(--bay); border: 1px solid var(--bay-line); border-radius: var(--radius); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: var(--shadow); }
+    .time-display { font-family: var(--mono); font-size: 28px; font-weight: 600; color: var(--strip-live); letter-spacing: 2px; }
+    [data-theme="light"] .time-display { color: #d97706; }
+    .btn-timer { background: transparent; border: 1px solid var(--bay-line); color: var(--text-muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    .btn-timer.running { border-color: var(--red); color: var(--red); }
+
+    /* History (Bay) */
+    .history-header { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .bay-row { display: flex; align-items: center; background: var(--bay); border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; font-family: var(--mono); font-size: 11px; position: relative; overflow: hidden; border: 1px solid var(--bay-line); }
+    .bay-row.done-full::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--green); }
+    .bay-row.done-min::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--strip-live); }
+    .bay-row.missed { background: transparent; border: 1px dashed var(--bay-line); opacity: 0.7; }
+    .bay-date { width: 50px; color: var(--text-muted); }
+    .bay-note { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; font-family: var(--sans); }
+    .bay-status { font-size: 9px; letter-spacing: 0.05em; font-weight: 600; }
+    .stat-full { color: var(--green); }
+    .stat-min { color: var(--strip-live); }
+    [data-theme="light"] .stat-min { color: #d97706; }
+
+    /* Footer & Tools */
+    .tools { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; }
+    .btn-tool { background: transparent; border: 1px solid var(--bay-line); color: var(--text-muted); font-family: var(--mono); font-size: 9px; text-transform: uppercase; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+    .msg-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: white; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 1000; box-shadow: var(--shadow); }
+    .msg-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Diego Fluency System</div>
+      <button class="theme-btn" id="btnTheme">🌙</button>
+    </header>
+
+    <div class="identity">
+      “I am the kind of person who speaks English every day — even if it’s just one minute.”
+    </div>
+    
+    <div class="rule-box">
+      <strong>Anti-Restart Rule:</strong> The only rule is never two blank days in a row. Speaking poorly counts. Just don't break the chain.
+    </div>
+
+    <div class="stats">
+      <div class="stat-cell">
+        <div class="stat-label">Day Streak</div>
+        <div class="stat-val" id="valStreak">0</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">This Week</div>
+        <div class="stat-val" id="valWeek">0<small>/7</small></div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">Total Days</div>
+        <div class="stat-val" id="valTotal">0</div>
+      </div>
+    </div>
+
+    <!-- Daily Mission -->
+    <div class="strip live" id="stripContainer">
+      <div class="strip-header">
+        <span class="strip-id" id="txtDate">—</span>
+        <button class="btn-reroll" id="btnRoll">Reroll</button>
+      </div>
+      <div class="field">
+        <div class="f-lab">Assignment</div>
+        <div class="f-val" id="txtPrompt">—</div>
+      </div>
+      <div class="field">
+        <div class="f-lab">Invisible Target</div>
+        <div class="f-val" id="txtTarget">—</div>
+      </div>
+      <div class="field">
+        <div class="f-lab">Mandatory Chunk</div>
+        <div class="f-val mono" id="txtChunk">—</div>
+      </div>
+      <div class="field">
+        <div class="f-lab">Trap (Don't Step)</div>
+        <div class="f-val mono" id="txtTrap">—</div>
+      </div>
+      <div class="field">
+        <div class="f-lab">Quick Log / Stumbling block</div>
+        <input type="text" class="note-input" id="inpNote" placeholder="Write the phrase you stumbled on..." maxlength="100">
+      </div>
+      <div class="actions">
+        <button class="btn-action" id="btnMin">
+          Survival Minimum
+          <small>60-90s · Saved the day</small>
+        </button>
+        <button class="btn-action" id="btnFull">
+          Full Session
+          <small>15+ mins · Solid work</small>
+        </button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-box">
+      <div class="time-display" id="txtTimer">05:00</div>
+      <button class="btn-timer" id="btnTimerControl">Start 5m</button>
+    </div>
+
+    <!-- History -->
+    <div class="history-header">
+      <span>Last 14 Days</span>
+      <span id="txtBayRate">0/14</span>
+    </div>
+    <div id="bayList"></div>
+
+    <!-- Footer -->
+    <div class="tools">
+      <button class="btn-tool" id="btnCopyLog">Copy Week for Claude</button>
+      <button class="btn-tool" id="btnReset" style="margin-left:auto; border-color:var(--ink-soft); color:var(--ink-soft);">Reset All</button>
+    </div>
+    
+    <div class="msg-toast" id="toastMsg">Saved</div>
+  </div>
+
+  <script>
+    // --- Data Pools ---
+    const PROMPTS = [
+      "Walk me through the busiest ten minutes you've ever had on the R-side.",
+      "Tell the story of a handover that went badly — or almost did.",
+      "The first time you worked a position on your own. Set the scene.",
+      "Something you'd been putting off for months and finally did last week.",
+      "A trip that went wrong somewhere along the way. What happened?",
+      "Explain to a teenager what an approach controller actually does all day.",
+      "Explain why one line of CBs can wreck an entire arrival sequence.",
+      "Explain how you decide who lands first when three aircraft show up at once.",
+      "Explain what minimum fuel means and how it changes your decisions.",
+      "Explain how drone delivery over a big city would actually work.",
+      "Explain how you'd get back into the gym after six months off.",
+      "Should pilots be told when the controller is a trainee? Defend it.",
+      "Will AI take over tower control before approach? Why in that order?",
+      "Is fatigue taken seriously enough in your job? Concede one point to the other side.",
+      "Sixty seconds: the runway just closed and you have five inbound. Talk.",
+      "Summarize your whole career in thirty seconds.",
+      "A trainee asks what the one thing is that can't be taught. Answer, then justify it.",
+      "Argue the opposite of what you believe about automation. Make it convincing.",
+      "You have to brief a relieving controller in twenty seconds. Do it out loud.",
+      "What did you actually do today, from waking up to right now? Past tense only."
+    ];
+
+    const TARGETS = [
+      "Tense track — choose past OR conditional and stick to it.",
+      "Prepositions as blocks — depend on, wait for, involve + -ing, approach (no 'to').",
+      "Mid-length sentences — if it gets too long, stop and start a new one.",
+      "Anti-freeze — 5 seconds without the word, describe it. Zero Portuguese.",
+      "used to / be used to / get used to.",
+      "Articles & uncountables — information, communication, on a typical day.",
+      "Answer BOTH parts of the prompt.",
+      "Density — concede a point to the other side, then counter it."
+    ];
+
+    const CHUNKS = [
+      "What I'm trying to say is…", "Let me put it another way.", "I lost my train of thought for a second.",
+      "I ended up + -ing", "I didn't manage to…", "It depends on whether…", "The main reason is that…",
+      "To give you an example…", "That said, …", "By the time…, I had already…", "If I had…, I would have…",
+      "The point I'm getting at is…", "At the end of the day, …", "I'm used to + -ing",
+      "It's gonna be a while before…", "I'll get back to you…", "keep my composure", "before I know it",
+      "I'm in for a demanding shift", "have the alternates lined up", "I was making that too complicated. Basically…"
+    ];
+
+    const TRAPS = [
+      "involve → involves keeping (never involve IN)", "wait → wait FOR things to improve",
+      "depend → depend ON / dependent ON", "approach → approach SBGL (no 'to')",
+      "suggest → suggest doing / suggest that he warn", "advise → advise someone TO do",
+      "help → help someone DO (no 'to')", "fail → fail TO do", "provide → provide someone WITH",
+      "comply → comply WITH a request", "result → result IN a workload",
+      "information — uncountable (never informations)", "running LOW on fuel (not out of)",
+      "on standby — one word", "earlier than expected (not before expected)",
+      "hectic / demanding shift (agitated is for people)", "the way I work (not my way of work)",
+      "keep their composure (not emotionally controlled)", "assign a controller (not design)",
+      "MAKE the final speed adjustments", "the one who inspired ME (not myself)"
+    ];
+
+    // --- State & Storage ---
+    const STORAGE_KEY = "diegoFluencyApp";
+    let state = {
+      theme: "dark",
+      rolls: {}, // tracks how many times rolled per date
+      days: {}   // "YYYY-MM-DD": { status: "full"|"min", note: "..." }
+    };
+
+    // --- Utilities ---
+    const getEl = id => document.getElementById(id);
+    const getTodayStr = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+    const shiftDate = (dateStr, numDays) => {
+      const p = dateStr.split('-');
+      const d = new Date(+p[0], +p[1]-1, +p[2]);
+      d.setDate(d.getDate() + numDays);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    };
+    const formatShort = (dateStr) => {
+      const p = dateStr.split('-');
+      return `${p[2]}/${p[1]}`;
+    };
+    
+    // Hash function for consistent daily random picking based on date + salt + roll count
+    function pick(arr, dateStr, salt) {
+      let roll = state.rolls[dateStr] || 0;
+      let str = dateStr + "|" + salt + "|" + roll;
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return arr[Math.abs(h) % arr.length];
+    }
+
+    function showToast(text) {
+      const toast = getEl('toastMsg');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    // --- Logic ---
+    function loadData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) state = { ...state, ...JSON.parse(stored) };
+      } catch (e) {}
+      applyTheme();
+      updateUI();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      getEl('btnTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+
+    function calcStats(today) {
+      // Total
+      const total = Object.keys(state.days).length;
+      
+      // Streak
+      let streak = 0;
+      let cursor = today;
+      // If today is empty, check if streak is alive from yesterday
+      if (!state.days[cursor]) cursor = shiftDate(cursor, -1);
+      
+      while (state.days[cursor]) {
+        streak++;
+        cursor = shiftDate(cursor, -1);
+      }
+
+      // Week (last 7 days)
+      let week = 0;
+      for (let i = 0; i < 7; i++) {
+        if (state.days[shiftDate(today, -i)]) week++;
+      }
+
+      return { total, streak, week };
+    }
+
+    function updateUI() {
+      const today = getTodayStr();
+      const todayData = state.days[today];
+
+      // Update Strip Data
+      getEl('txtDate').textContent = formatShort(today) + " MISSION";
+      getEl('txtPrompt').textContent = pick(PROMPTS, today, "P");
+      getEl('txtTarget').textContent = pick(TARGETS, today, "T");
+      getEl('txtChunk').textContent = pick(CHUNKS, today, "C");
+      getEl('txtTrap').textContent = pick(TRAPS, today, "M");
+      getEl('inpNote').value = todayData ? (todayData.note || "") : "";
+
+      // Update Buttons
+      getEl('btnMin').classList.toggle('active', todayData && todayData.status === 'min');
+      getEl('btnFull').classList.toggle('active', todayData && todayData.status === 'full');
+
+      // Update Stats
+      const stats = calcStats(today);
+      getEl('valStreak').textContent = stats.streak;
+      getEl('valWeek').innerHTML = `${stats.week}<small>/7</small>`;
+      getEl('valTotal').textContent = stats.total;
+
+      // Update Bay (Last 14 days)
+      let html = "";
+      let hits = 0;
+      for (let i = 0; i < 14; i++) {
+        const dateKey = shiftDate(today, -i);
+        const dayData = state.days[dateKey];
+        if (dayData) hits++;
+        
+        if (dayData) {
+          const isFull = dayData.status === 'full';
+          html += `<div class="bay-row ${isFull ? 'done-full' : 'done-min'}">
+                    <span class="bay-date">${formatShort(dateKey)}</span>
+                    <span class="bay-note">${dayData.note || ''}</span>
+                    <span class="bay-status ${isFull ? 'stat-full' : 'stat-min'}">${isFull ? 'SESSION' : 'MINIMUM'}</span>
+                   </div>`;
+        } else {
+          html += `<div class="bay-row missed">
+                    <span class="bay-date">${formatShort(dateKey)}</span>
+                    <span class="bay-note"></span>
+                    <span class="bay-status" style="color:var(--text-muted)">—</span>
+                   </div>`;
+        }
+      }
+      getEl('bayList').innerHTML = html;
+      getEl('txtBayRate').textContent = `${hits}/14`;
+    }
+
+    // --- Event Listeners ---
+    
+    // Actions
+    function toggleStatus(type) {
+      const today = getTodayStr();
+      const current = state.days[today];
+      
+      if (current && current.status === type) {
+        // Toggle off
+        delete state.days[today];
+      } else {
+        // Set new
+        state.days[today] = {
+          status: type,
+          note: getEl('inpNote').value.trim()
+        };
+      }
+      saveData();
+      updateUI();
+    }
+
+    getEl('btnMin').addEventListener('click', () => toggleStatus('min'));
+    getEl('btnFull').addEventListener('click', () => toggleStatus('full'));
+    
+    getEl('inpNote').addEventListener('input', (e) => {
+      const today = getTodayStr();
+      if (state.days[today]) {
+        state.days[today].note = e.target.value;
+        saveData();
+      }
+    });
+
+    getEl('btnRoll').addEventListener('click', () => {
+      const today = getTodayStr();
+      state.rolls[today] = (state.rolls[today] || 0) + 1;
+      saveData();
+      updateUI();
+    });
+
+    getEl('btnTheme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveData();
+      applyTheme();
+    });
+
+    getEl('btnReset').addEventListener('click', () => {
+      const btn = getEl('btnReset');
+      if (btn.dataset.armed) {
+        state = { theme: state.theme, rolls: {}, days: {} };
+        saveData();
+        updateUI();
+        btn.dataset.armed = "";
+        btn.textContent = "Reset All";
+        btn.style.color = "var(--ink-soft)";
+        showToast("All data cleared");
+      } else {
+        btn.dataset.armed = "true";
+        btn.textContent = "Tap again to confirm";
+        btn.style.color = "var(--red)";
+        setTimeout(() => {
+          btn.dataset.armed = "";
+          btn.textContent = "Reset All";
+          btn.style.color = "var(--ink-soft)";
+        }, 3000);
+      }
+    });
+
+    getEl('btnCopyLog').addEventListener('click', async () => {
+      const today = getTodayStr();
+      let text = `Practice Log — ${today}\n\n`;
+      
+      for (let i = 6; i >= 0; i--) {
+        const d = shiftDate(today, -i);
+        const entry = state.days[d];
+        const statusStr = entry ? (entry.status === 'full' ? 'Full Session' : 'Survival Min') : 'Blank';
+        const noteStr = entry && entry.note ? ` | Note: "${entry.note}"` : '';
+        text += `${formatShort(d)}: ${statusStr}${noteStr}\n`;
+      }
+      
+      const stats = calcStats(today);
+      text += `\nCurrent Streak: ${stats.streak} days.`;
+      
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Copied to clipboard!");
+      } catch (err) {
+        // Fallback for older browsers
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied to clipboard!");
+      }
+    });
+
+    // Timer Logic
+    let timerInterval = null;
+    let timeLeft = 300; // 5 mins
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    getEl('btnTimerControl').addEventListener('click', () => {
+      const btn = getEl('btnTimerControl');
+      const disp = getEl('txtTimer');
+      
+      if (timerInterval) {
+        // Stop
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timeLeft = 300;
+        disp.textContent = formatTime(timeLeft);
+        btn.textContent = "Start 5m";
+        btn.classList.remove('running');
+      } else {
+        // Start
+        btn.textContent = "Stop";
+        btn.classList.add('running');
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          disp.textContent = formatTime(timeLeft);
+          
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timeLeft = 300;
+            disp.textContent = formatTime(timeLeft);
+            btn.textContent = "Start 5m";
+            btn.classList.remove('running');
+            showToast("Time's up! Great job.");
+            
+            // Auto mark minimum if nothing is checked
+            const today = getTodayStr();
+            if (!state.days[today]) {
+              toggleStatus('min');
+            }
+          }
+        }, 1000);
+      }
+    });
+
+    // Initialize
+    loadData();
+
+    // PWA: cache the app for offline use when served over HTTPS.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+  </script>
+</body>
+</html>
